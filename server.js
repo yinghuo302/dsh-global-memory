@@ -1,25 +1,12 @@
 #!/usr/bin/env node
 import readline from 'node:readline';
 import { createStore } from './store.js';
+import { description, parameters as schema, memoryOperation } from './memory.js';
 
 const store = createStore();
-const description = 'Manage durable global memories shared across workspaces. Only store information genuinely useful across workspaces; save project-specific context as Markdown handoff documents in that workspace instead. Never store secrets or sensitive personal information without explicit user consent. Actions: list IDs; search text; read an ID (returns revision); write replaces Markdown content and requires the revision returned by read. IDs are Memory (hot memory, max 2048 UTF-8 bytes), User (user profile, max 2048 UTF-8 bytes), or topics/<topic>[/<subtopic>]. Search before creating duplicates; keep the two hot files concise.';
-const schema = { type: 'object', properties: {
-  action: { type: 'string', enum: ['list', 'search', 'read', 'write'], description: 'Operation to perform.' },
-  id: { type: 'string', description: 'Required for read and write: Memory, User, or topics/<topic>[/<subtopic>].' },
-  query: { type: 'string', description: 'Required for search; case-insensitive literal text.' },
-  limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum search matches, default 20.' },
-  content: { type: 'string', description: 'Required for write: complete replacement Markdown, not a patch.' },
-  revision: { type: 'string', description: 'Required for write: revision returned by a preceding read; prevents lost updates.' }
-}, required: ['action'], additionalProperties: false };
 async function call(p) {
   if (!p || typeof p !== 'object' || p.name !== 'memory') throw new Error('unknown tool');
-  const a = p.arguments ?? {};
-  if (a.action === 'list') return { ids: await store.list() };
-  if (a.action === 'read') return store.read(a.id);
-  if (a.action === 'write') return store.write(a.id, a.content, a.revision);
-  if (a.action === 'search') return store.search(a.query, a.limit);
-  throw new Error('unknown action');
+  return memoryOperation(store, p.arguments ?? {});
 }
 async function handle(message) {
   const { id, method, params } = message;
