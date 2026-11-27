@@ -24,4 +24,18 @@ test('native tool and web editing share revisions, limits, and failures', async 
   const list = await (await route.fetch(new Request('http://local/api/global-memory'))).json();
   assert.deepEqual(list.files.map(x => x.id), ['Memory', 'User']); assert.equal(list.files[0].content, '# UI');
   assert.equal((await route.fetch(request({ action: 'list' }))).status, 400);
+  assert.equal(tool.isConcurrencySafe({ action: 'delete' }), false);
+  assert.equal((await route.fetch(request({ action: 'delete', id: 'Memory', revision: initial.revision }))).status, 409);
+  await assert.rejects(tool.execute({ action: 'delete', id: 'Memory', revision: initial.revision }), /revision conflict/);
+  const deleted = await (await route.fetch(request({ action: 'delete', id: 'Memory', revision }))).json();
+  assert.equal(deleted.deleted, true);
+  assert.equal((await tool.execute({ action: 'read', id: 'Memory' })).exists, false);
+  await assert.rejects(tool.execute({ action: 'delete', id: 'Memory', revision }), /does not exist/);
+  const placeholder = await (await route.fetch(new Request('http://local/api/global-memory'))).json();
+  assert.equal(placeholder.files[0].exists, false);
+  const topic = await tool.execute({ action: 'read', id: 'topics/a/b' });
+  const saved = await tool.execute({ action: 'write', id: topic.id, content: 'text', revision: topic.revision });
+  assert.equal((await tool.execute({ action: 'delete', id: topic.id, revision: saved.revision })).deleted, true);
+  assert.deepEqual((await tool.execute({ action: 'list' })).ids, []);
+  await assert.rejects(tool.execute({ action: 'delete', id: 'topics/../User', revision: saved.revision }), /id must/);
 });

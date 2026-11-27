@@ -4,8 +4,8 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
     const dictionaries = {
-      en: { title: 'Global memory', eyebrow: 'YOUR KNOWLEDGE', subtitle: 'A shared space for the details that matter across your workspaces.', refresh: 'Refresh', loading: 'Loading memories…', library: 'MEMORY LIBRARY', pinned: 'ESSENTIALS', topics: 'TOPICS', search: 'Filter memories', noTopics: 'No topic memories yet', select: 'Select a memory to begin', hot: 'Hot memory', user: 'User profile', topic: 'Topic memory', hotDesc: 'Always-relevant context', userDesc: 'Your preferences and profile', topicDesc: 'Shared knowledge by topic', empty: 'This memory is empty. Add something worth remembering.', editor: 'MARKDOWN EDITOR', save: 'Save changes', saving: 'Saving…', saved: 'Saved', unsaved: 'Unsaved changes', discard: 'Discard unsaved changes?', reload: 'Reload from disk', bytes: 'bytes', limit: 'Limit', error: 'Something went wrong', conflict: 'This memory changed elsewhere. Your draft is preserved; copy it before reloading.', newTopic: 'New topic', newPlaceholder: 'e.g. development/typescript', create: 'Create', cancel: 'Cancel', invalid: 'Use letters, numbers, _ or - in each topic segment.', path: 'Shared across workspaces', selectHint: 'Choose an item from the library.', topicEmpty: 'No matching memories', close: 'Close' },
-      zh: { title: '全局记忆', eyebrow: '你的知识空间', subtitle: '将跨工作区的重要信息，妥善保存在一个地方。', refresh: '刷新', loading: '正在加载记忆…', library: '记忆库', pinned: '核心记忆', topics: '主题记忆', search: '筛选记忆', noTopics: '还没有主题记忆', select: '选择一条记忆开始', hot: '热记忆', user: '用户画像', topic: '主题记忆', hotDesc: '始终重要的背景信息', userDesc: '你的偏好与个人画像', topicDesc: '按主题组织的共享知识', empty: '这条记忆还是空的，写下一些值得记住的内容。', editor: 'MARKDOWN 编辑器', save: '保存修改', saving: '正在保存…', saved: '已保存', unsaved: '有未保存的修改', discard: '放弃尚未保存的修改吗？', reload: '从磁盘重新加载', bytes: '字节', limit: '上限', error: '操作失败', conflict: '这条记忆已在别处被修改。草稿仍然保留；请先复制草稿再重新加载。', newTopic: '新建主题', newPlaceholder: '例如 development/typescript', create: '创建', cancel: '取消', invalid: '主题的每一层只能包含字母、数字、下划线或短横线。', path: '跨工作区共享', selectHint: '从左侧记忆库选择一条记忆。', topicEmpty: '没有匹配的记忆', close: '关闭' },
+      en: { title: 'Global memory', eyebrow: 'YOUR KNOWLEDGE', subtitle: 'A shared space for the details that matter across your workspaces.', refresh: 'Refresh', loading: 'Loading memories…', library: 'MEMORY LIBRARY', pinned: 'ESSENTIALS', topics: 'TOPICS', search: 'Filter memories', noTopics: 'No topic memories yet', select: 'Select a memory to begin', hot: 'Hot memory', user: 'User profile', topic: 'Topic memory', hotDesc: 'Always-relevant context', userDesc: 'Your preferences and profile', topicDesc: 'Shared knowledge by topic', empty: 'This memory is empty. Add something worth remembering.', editor: 'MARKDOWN EDITOR', save: 'Save changes', saving: 'Saving…', saved: 'Saved', unsaved: 'Unsaved changes', discard: 'Discard unsaved changes?', reload: 'Reload from disk', bytes: 'bytes', limit: 'Limit', error: 'Something went wrong', conflict: 'This memory changed elsewhere. Your draft is preserved; copy it before reloading.', newTopic: 'New topic', newPlaceholder: 'e.g. development/typescript', create: 'Create', cancel: 'Cancel', invalid: 'Use letters, numbers, _ or - in each topic segment.', path: 'Shared across workspaces', selectHint: 'Choose an item from the library.', topicEmpty: 'No matching memories', close: 'Close', delete: 'Delete', deleting: 'Deleting…', deleteConfirm: 'Permanently delete this memory? This cannot be undone.', deleteDraft: 'The unsaved draft will also be discarded.' },
+      zh: { title: '全局记忆', eyebrow: '你的知识空间', subtitle: '将跨工作区的重要信息，妥善保存在一个地方。', refresh: '刷新', loading: '正在加载记忆…', library: '记忆库', pinned: '核心记忆', topics: '主题记忆', search: '筛选记忆', noTopics: '还没有主题记忆', select: '选择一条记忆开始', hot: '热记忆', user: '用户画像', topic: '主题记忆', hotDesc: '始终重要的背景信息', userDesc: '你的偏好与个人画像', topicDesc: '按主题组织的共享知识', empty: '这条记忆还是空的，写下一些值得记住的内容。', editor: 'MARKDOWN 编辑器', save: '保存修改', saving: '正在保存…', saved: '已保存', unsaved: '有未保存的修改', discard: '放弃尚未保存的修改吗？', reload: '从磁盘重新加载', bytes: '字节', limit: '上限', error: '操作失败', conflict: '这条记忆已在别处被修改。草稿仍然保留；请先复制草稿再重新加载。', newTopic: '新建主题', newPlaceholder: '例如 development/typescript', create: '创建', cancel: '取消', invalid: '主题的每一层只能包含字母、数字、下划线或短横线。', path: '跨工作区共享', selectHint: '从左侧记忆库选择一条记忆。', topicEmpty: '没有匹配的记忆', close: '关闭', delete: '删除记忆', deleting: '正在删除…', deleteConfirm: '确定永久删除这条记忆吗？此操作无法撤销。', deleteDraft: '未保存的草稿也会丢失。' },
     };
     const css = `
 .gm-page{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:inherit}
@@ -55,8 +55,30 @@ window.__ModuleLoader__.load({
               const updated = { ...base, ...value, content: draft, exists: true }; setBase(updated); setFiles(current => current.map(x => x.id === selected ? updated : x));
             } catch (e) { setError(String(e.message || e)); } finally { setSaving(false); }
           }
+          async function remove() {
+            if (!base || saving) return;
+            if (!window.confirm(`${t('deleteConfirm')}\n\n${selected}.md${dirty ? `\n\n${t('deleteDraft')}` : ''}`)) return;
+            setSaving(true); setError('');
+            try {
+              let emptyRevision = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+              if (base.exists !== false) {
+                const response = await fetch('/api/global-memory', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: selected, revision: base.revision }) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(response.status === 409 ? t('conflict') : result.error || response.statusText);
+                emptyRevision = result.revision;
+              }
+              if (selected === 'Memory' || selected === 'User') {
+                const empty = { id: selected, content: '', bytes: 0, revision: emptyRevision, exists: false };
+                setFiles(current => current.map(file => file.id === selected ? empty : file)); setBase(empty); setDraft('');
+              } else {
+                const next = files.find(file => file.id === 'Memory');
+                setFiles(current => current.filter(file => file.id !== selected));
+                if (next) { setSelected(next.id); setBase(next); setDraft(next.content); } else { setBase(null); setDraft(''); }
+              }
+            } catch (e) { setError(String(e.message || e)); } finally { setSaving(false); }
+          }
           async function create() {
-            if (!canDiscard()) return;
+            if (saving || !canDiscard()) return;
             if (!/^[\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*$/u.test(newName) || newName.length > 233) { setError(t('invalid')); return; }
             const id = `topics/${newName}`; const existing = files.find(x => x.id === id);
             if (existing) { setSelected(id); setBase(existing); setDraft(existing.content); setCreating(false); setError(''); return; }
@@ -83,7 +105,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'gm-badges' }, h('span', { className: 'gm-badge' }, selected + '.md'), h('span', { className: 'gm-badge' }, t('path')), h('span', { className: 'gm-badge' }, `${t('limit')}: ${limit === 2048 ? '2 KiB' : '256 KiB'}`)),
                 h('section', { className: 'gm-editor', 'aria-label': t('editor') }, h('div', { className: 'gm-editor-head' }, h('span', { className: 'gm-caption' }, t('editor')), h('span', { className: 'gm-muted', role: 'status' }, dirty ? t('unsaved') : t('saved'))),
                   h('textarea', { className: 'gm-textarea', value: draft, disabled: saving, onChange: e => setDraft(e.target.value), placeholder: t('empty'), spellCheck: false, 'aria-label': t('editor') }),
-                  h('div', { className: 'gm-editor-foot' }, h('span', { className: 'gm-muted', style: bytes > limit ? { color: 'var(--dsw-alias-state-error-primary)' } : undefined }, `${bytes} / ${limit} ${t('bytes')}`), h('button', { className: 'gm-button gm-primary', type: 'button', disabled: saving || bytes > limit || (!dirty && base.exists !== false), onClick: save }, saving ? t('saving') : t('save')))),
+                  h('div', { className: 'gm-editor-foot' }, h('span', { className: 'gm-muted', style: bytes > limit ? { color: 'var(--dsw-alias-state-error-primary)' } : undefined }, `${bytes} / ${limit} ${t('bytes')}`), h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, h('button', { className: 'gm-button', type: 'button', style: { color: 'var(--dsw-alias-state-error-primary)' }, disabled: saving || (base.exists === false && (selected === 'Memory' || selected === 'User')), onClick: remove }, t('delete')), h('button', { className: 'gm-button gm-primary', type: 'button', disabled: saving || bytes > limit || (!dirty && base.exists !== false), onClick: save }, saving ? t('saving') : t('save'))))),
                 h('div', { className: 'gm-footnote' }, t('subtitle'))), error && h('div', { className: 'gm-error', role: 'alert' }, `${t('error')}: ${error}`)))));
         }
         function PanelIcon({ size }) { return h(Icon, { size }); }

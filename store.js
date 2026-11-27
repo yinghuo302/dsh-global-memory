@@ -76,6 +76,21 @@ export function createStore(root = ROOT) {
       return { id, bytes, revision: hash(content) };
     } finally { if (tmp) await fs.unlink(tmp).catch(() => {}); await fd.close(); await fs.unlink(lock).catch(() => {}); }
   }
+  async function remove(id, revision) {
+    const { file } = resolve(id);
+    if (typeof revision !== 'string' || !revision) throw new Error('revision is required; read the memory before deleting');
+    const before = await read(id);
+    if (before.exists === false) throw new Error('memory does not exist');
+    const lock = `${file}.lock`; let fd;
+    try { fd = await fs.open(lock, 'wx', 0o600); } catch (e) { if (e.code === 'EEXIST') throw new Error('memory is being written; retry later'); throw e; }
+    try {
+      const current = await read(id);
+      if (current.exists === false || revision !== current.revision) throw new Error('revision conflict; read again before deleting');
+      await noLinks(file);
+      await fs.unlink(file);
+      return { id, deleted: true, revision: hash('') };
+    } finally { await fd.close(); await fs.unlink(lock).catch(() => {}); }
+  }
   async function search(query, limit = 20) {
     if (typeof query !== 'string' || !query.trim()) throw new Error('query must be nonempty');
     limit = Math.min(Math.max(Number.isInteger(limit) ? limit : 20, 1), 50);
@@ -88,5 +103,5 @@ export function createStore(root = ROOT) {
     }
     return { results, total, truncated: total > results.length };
   }
-  return { read, write, list, search };
+  return { read, write, delete: remove, list, search };
 }

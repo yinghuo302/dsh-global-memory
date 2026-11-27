@@ -17,7 +17,7 @@ export function memoryRoute(store) {
         const body = await request.text();
         if (Buffer.byteLength(body) > 1024 * 1024) return Response.json({ error: 'Request too large' }, { status: 413 });
         const args = JSON.parse(body);
-        if (args?.action !== 'write') return Response.json({ error: 'Only write is allowed' }, { status: 400 });
+        if (args?.action !== 'write' && args?.action !== 'delete') return Response.json({ error: 'Only write or delete is allowed' }, { status: 400 });
         const result = await memoryOperation(store, args);
         return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
       } catch (error) {
