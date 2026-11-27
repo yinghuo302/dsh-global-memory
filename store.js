@@ -2,6 +2,7 @@ import { promises as fs, constants } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { searchMarkdown } from './search.js';
 
 export const ROOT = path.join(os.homedir(), '.llm-mem');
 const LIMIT = 2048;
@@ -91,17 +92,6 @@ export function createStore(root = ROOT) {
       return { id, deleted: true, revision: hash('') };
     } finally { await fd.close(); await fs.unlink(lock).catch(() => {}); }
   }
-  async function search(query, limit = 20) {
-    if (typeof query !== 'string' || !query.trim()) throw new Error('query must be nonempty');
-    limit = Math.min(Math.max(Number.isInteger(limit) ? limit : 20, 1), 50);
-    const results = []; const needle = query.toLocaleLowerCase(); let total = 0;
-    for (const id of await list()) {
-      const data = await read(id); const lines = data.content.split(/\r?\n/);
-      for (let i = 0; i < lines.length; i++) if (lines[i].toLocaleLowerCase().includes(needle) || (i === 0 && id.toLocaleLowerCase().includes(needle))) {
-        total++; if (results.length < limit) results.push({id, line: i + 1, excerpt: lines[i].slice(0, 240)});
-      }
-    }
-    return { results, total, truncated: total > results.length };
-  }
-  return { read, write, delete: remove, list, search };
+  const store = { read, write, delete: remove, list, search: (query, limit) => searchMarkdown(store, query, limit) };
+  return store;
 }

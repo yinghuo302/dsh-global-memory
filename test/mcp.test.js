@@ -19,8 +19,8 @@ test('stdio MCP lists exactly one tool and persists Markdown', async t => {
     const item = await lines.next(); const response = JSON.parse(item.value); assert.equal(response.id, id); return response.result;
   }
   const init = await rpc('initialize', { protocolVersion: '2025-03-26' }); assert.equal(init.serverInfo.name, 'global-memory');
-  const tools = await rpc('tools/list'); assert.deepEqual(tools.tools.map(x => x.name), ['memory']);
-  async function call(args) { const r = await rpc('tools/call', { name: 'memory', arguments: args }); assert.notEqual(r.isError, true); return JSON.parse(r.content[0].text); }
+  const tools = await rpc('tools/list'); assert.deepEqual(tools.tools.map(x => x.name), ['global_memory']);
+  async function call(args) { const r = await rpc('tools/call', { name: 'global_memory', arguments: args }); assert.notEqual(r.isError, true); return JSON.parse(r.content[0].text); }
   const initial = await call({action:'read', id:'Memory'});
   await call({action:'write', id:'Memory', content:'# Test', revision:initial.revision});
   assert.equal((await call({action:'read', id:'Memory'})).content, '# Test');

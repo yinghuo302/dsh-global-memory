@@ -1,5 +1,5 @@
 import { createStore } from './store.js';
-import { memoryOperation, nativeTool } from './memory.js';
+import { memoryOperation, nativeTool, guidance } from './memory.js';
 
 export const inject = ['tools'];
 export function memoryRoute(store) {
@@ -30,5 +30,9 @@ export function memoryRoute(store) {
 export function apply(ctx) {
   const store = createStore();
   ctx.effect(() => ctx.tools.register(nativeTool(store)));
+  ctx.inject(['systemPrompt'], child => child.effect(() => child.systemPrompt.section({
+    name: 'tool:global-memory', order: 500, interpolate: false,
+    text: context => ctx.tools.get('global_memory', context.scope) ? guidance : '',
+  })));
   ctx.inject(['connection'], child => child.effect(() => child.connection.fetch.register(memoryRoute(store))));
 }

@@ -11,7 +11,7 @@ test('native tool and web editing share revisions, limits, and failures', async 
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'memory-native-'));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
   const store = createStore(path.join(tmp, 'mem')); const tool = nativeTool(store); const route = memoryRoute(store);
-  assert.equal(tool.name, 'memory');
+  assert.equal(tool.name, 'global_memory');
   const initial = await tool.execute({ action: 'read', id: 'Memory' });
   const request = data => new Request('http://local/api/global-memory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   const web = await route.fetch(request({ action: 'write', id: 'Memory', content: '# UI', revision: initial.revision }));
