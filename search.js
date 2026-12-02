@@ -43,10 +43,11 @@ function excerpt(text, query, words) {
   const start = Math.max(0, at - 70), end = Math.min(text.length, start + 240);
   return `${start ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
 }
-export async function searchMarkdown(store, query, limit = 20) {
+export async function searchMarkdown(store, query, limit = 20, offset = 0) {
   if (typeof query !== 'string' || !query.trim()) throw new Error('query must be nonempty');
   if (query.length > 512) throw new Error('query must be at most 512 characters');
-  limit = Math.min(Math.max(Number.isInteger(limit) ? limit : 20, 1), 50);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new Error('limit must be an integer between 1 and 50');
+  if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('offset must be a non-negative safe integer');
   const needle = normalize(query.trim());
   const words = [...new Set(tokens(query))].slice(0, 32);
   const docs = [];
@@ -73,5 +74,6 @@ export async function searchMarkdown(store, query, limit = 20) {
     hits.push({ id: doc.id, line: row.line, excerpt: excerpt(row.text, needle, words), score: Number(score.toFixed(4)) });
   }
   hits.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id) || a.line - b.line);
-  return { results: hits.slice(0, limit), total: hits.length, truncated: hits.length > limit };
+  const next = offset + limit;
+  return { results: hits.slice(offset, next), total: hits.length, offset, limit, truncated: next < hits.length, nextOffset: next < hits.length ? next : null };
 }

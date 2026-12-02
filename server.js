@@ -12,7 +12,7 @@ async function handle(message) {
   const { id, method, params } = message;
   if (id === undefined) return;
   let result;
-  if (method === 'initialize') result = { protocolVersion: params?.protocolVersion || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'global-memory', version: '1.3.0' }, instructions: guidance };
+  if (method === 'initialize') result = { protocolVersion: params?.protocolVersion || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'global-memory', version: '1.4.0' }, instructions: guidance };
   else if (method === 'ping') result = {};
   else if (method === 'tools/list') result = { tools: [{ name: 'global_memory', description, inputSchema: schema }] };
   else if (method === 'tools/call') {

@@ -4,7 +4,8 @@ export const parameters = { type: 'object', properties: {
   action: { type: 'string', enum: ['list', 'search', 'read', 'write', 'delete'], description: 'List IDs, search, read, replace, or permanently delete one memory.' },
   id: { type: 'string', description: 'For read/write/delete: Memory, User, or topics/<topic>[/<subtopic>]. Memory and User are limited to 2048 UTF-8 bytes.' },
   query: { type: 'string', description: 'For search: keywords or a phrase, max 512 characters. Local lexical ranking supports Chinese and returns matching passages, not semantic similarity.' },
-  limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum search matches; defaults to 20.' },
+  limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Search page size, 1–50; defaults to 20.' },
+  offset: { type: 'integer', minimum: 0, description: 'Zero-based search result offset; defaults to 0. Use nextOffset from the previous page.' },
   content: { type: 'string', description: 'For write: complete replacement Markdown.' },
   revision: { type: 'string', description: 'For write/delete: revision from a preceding read; prevents overwriting or deleting changed content.' }
 }, required: ['action'], additionalProperties: false };
@@ -16,7 +17,7 @@ export async function memoryOperation(store, args) {
   if (args.action === 'read') return store.read(args.id);
   if (args.action === 'write') return store.write(args.id, args.content, args.revision);
   if (args.action === 'delete') return store.delete(args.id, args.revision);
-  if (args.action === 'search') return store.search(args.query, args.limit);
+  if (args.action === 'search') return store.search(args.query, args.limit, args.offset);
   throw new Error('unknown action');
 }
 export function nativeTool(store) {

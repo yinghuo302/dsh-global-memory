@@ -18,6 +18,8 @@ test('native tool and web editing share revisions, limits, and failures', async 
   assert.equal(web.status, 200); assert.equal((await tool.execute({ action: 'read', id: 'Memory' })).content, '# UI');
   const conflict = await route.fetch(request({ action: 'write', id: 'Memory', content: 'lost', revision: initial.revision })); assert.equal(conflict.status, 409);
   await assert.rejects(tool.execute({ action: 'write', id: 'Memory', content: 'lost', revision: initial.revision }), /revision conflict/);
+  const page = await tool.execute({ action: 'search', query: 'UI', limit: 1, offset: 0 });
+  assert.equal(page.results[0].id, 'Memory'); assert.equal(page.limit, 1); assert.equal(page.offset, 0); assert.equal(page.nextOffset, null);
   const revision = (await memoryOperation(store, { action: 'read', id: 'Memory' })).revision;
   assert.equal((await route.fetch(request({ action: 'write', id: 'Memory', content: '中'.repeat(683), revision }))).status, 400);
   await assert.rejects(tool.execute({ action: 'write', id: 'Memory', content: '中'.repeat(683), revision }), /2048/);

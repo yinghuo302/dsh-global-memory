@@ -25,6 +25,9 @@ test('stdio MCP lists exactly one tool and persists Markdown', async t => {
   await call({action:'write', id:'Memory', content:'# Test', revision:initial.revision});
   assert.equal((await call({action:'read', id:'Memory'})).content, '# Test');
   assert.equal(await fs.readFile(path.join(home, '.llm-mem', 'Memory.md'), 'utf8'), '# Test');
+  assert.equal(tools.tools[0].inputSchema.properties.offset.minimum, 0);
+  const search = await call({ action: 'search', query: 'Test', limit: 1, offset: 0 });
+  assert.equal(search.results[0].id, 'Memory'); assert.equal(search.offset, 0); assert.equal(search.limit, 1);
   const current = await call({ action: 'read', id: 'Memory' });
   assert.equal((await call({ action: 'delete', id: 'Memory', revision: current.revision })).deleted, true);
   assert.equal((await call({ action: 'read', id: 'Memory' })).exists, false);

@@ -21,7 +21,12 @@ test('ranked search finds multiword, CJK, path, heading and late-line hits', asy
   const late = (await s.search('targetphrase')).results[0]; assert.equal(late.id, 'topics/random'); assert.match(late.excerpt, /targetphrase/); assert.equal(late.line, 3);
   assert.equal((await s.search('no_such_token')).total, 0);
   await assert.rejects(s.search('x'.repeat(513)), /512/);
-  const limited = await s.search('typescript', 1); assert.equal(limited.results.length, 1); assert.equal(limited.truncated, limited.total > 1);
+  const full = await s.search('typescript', 50);
+  const limited = await s.search('typescript', 1); assert.equal(limited.results.length, 1); assert.equal(limited.truncated, true); assert.equal(limited.nextOffset, 1);
+  const next = await s.search('typescript', 1, limited.nextOffset); assert.deepEqual(next.results[0], full.results[1]); assert.equal(next.offset, 1);
+  const after = await s.search('typescript', 1, full.total); assert.deepEqual(after.results, []); assert.equal(after.nextOffset, null); assert.equal(after.truncated, false);
+  await assert.rejects(s.search('typescript', 0), /limit/); await assert.rejects(s.search('typescript', 51), /limit/);
+  await assert.rejects(s.search('typescript', 1, -1), /offset/); await assert.rejects(s.search('typescript', 1, 1.5), /offset/);
   const item = await s.read('topics/language'); await s.write(item.id, '改变后的信息', item.revision);
   assert.equal((await s.search('中文回答')).results.length, 0);
   const updated = await s.read(item.id); await s.delete(item.id, updated.revision);

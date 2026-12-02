@@ -92,6 +92,6 @@ export function createStore(root = ROOT) {
       return { id, deleted: true, revision: hash('') };
     } finally { await fd.close(); await fs.unlink(lock).catch(() => {}); }
   }
-  const store = { read, write, delete: remove, list, search: (query, limit) => searchMarkdown(store, query, limit) };
+  const store = { read, write, delete: remove, list, search: (query, limit, offset) => searchMarkdown(store, query, limit, offset) };
   return store;
 }
