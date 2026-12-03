@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
           const [draft, setDraft] = React.useState(''), [base, setBase] = React.useState(null);
           const [filter, setFilter] = React.useState(''), [error, setError] = React.useState(''), [loading, setLoading] = React.useState(true), [saving, setSaving] = React.useState(false);
           const [creating, setCreating] = React.useState(false), [newName, setNewName] = React.useState('');
-          const [libraryOpen, setLibraryOpen] = React.useState(true), [preview, setPreview] = React.useState(false);
+          const [libraryOpen, setLibraryOpen] = React.useState(true), [preview, setPreview] = React.useState(true);
           const dirty = base !== null && draft !== base.content;
           const bytes = new TextEncoder().encode(draft).length, limit = selected === 'Memory' || selected === 'User' ? 2048 : 262144;
           const getFiles = React.useCallback(async () => {
